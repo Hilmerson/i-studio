@@ -26,6 +26,9 @@ const ostatne = categories.filter((c) => c.slug !== category.slug);
     <div class="container intro">
       <div class="prose">
         {category.intro.map((p) => <p>{p}</p>)}
+        {category.slug === 'kuchyne' && (
+          <p><a class="btn btn--primary" href="/studio">Vyskúšať konfigurátor kuchyne →</a></p>
+        )}
       </div>
       <aside class="side">
         {

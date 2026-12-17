@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/i_studio.png';
 import { categories } from '../data/site';
+import Heart from './Heart.astro';
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 // domov vedie logo; prvé miesto v menu patrí hlavnej službe
 const links = [
@@ -19,6 +20,9 @@ const isActive = (href: string) =>
       <Image src={logo} alt="i-studio — vaše interiérové štúdio" height={80} densities={[1, 2]} loading="eager" />
     </a>
 
+    <a class="studio-link" href="/studio" aria-label="Moje štúdio — konfigurátor kuchyne a nástenka" aria-current={isActive('/studio') ? 'page' : undefined}>
+      <Heart /><span>Moje štúdio</span><b data-board-count hidden></b>
+    </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="hlavne-menu">
       <span class="nav-toggle__bar" aria-hidden="true"></span>
       <span class="nav-toggle__label">Menu</span>
@@ -70,6 +74,44 @@ const isActive = (href: string) =>
   .brand img {
     height: 2.5rem;
     width: auto;
+  }
+  .studio-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    gap: .45rem;
+    min-width: 44px;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: .88rem;
+    text-decoration: none;
+    white-space: nowrap;
+    order: 2;
+  }
+  .studio-link:hover svg, .studio-link[aria-current] svg { fill: var(--yellow); }
+  .studio-link b {
+    position: absolute;
+    top: 0;
+    left: .7rem;
+    border-radius: 2rem;
+    background: var(--yellow);
+    padding: 0 .32rem;
+    font-size: .7rem;
+  }
+  @media (min-width: 70.01rem) {
+    .header .nav__link { padding-inline: .5rem; }
+    .header__inner { gap: .7rem; }
+  }
+  @media (max-width: 70rem) {
+    .studio-link { margin-left: auto; order: 0; }
+    .header__inner { gap: .65rem; }
+  }
+  @media (max-width: 29rem) {
+    .studio-link span { display: none; }
+    .studio-link b { left: 1.5rem; }
+    .brand { min-width: 0; }
+    .brand img { height: auto; max-height: 2.5rem; }
   }
   .nav__list {
     display: flex;
@@ -159,7 +201,7 @@ const isActive = (href: string) =>
     font-weight: 600;
   }
 
-  @media (max-width: 68rem) {
+  @media (max-width: 70rem) {
     .nav-toggle { display: inline-flex; }
     .nav {
       display: none;
@@ -195,7 +237,18 @@ const isActive = (href: string) =>
 </style>
 
 <script>
+  import { readBoard } from '../lib/board';
+  const updateCount = () => {
+    const badge = document.querySelector<HTMLElement>('[data-board-count]');
+    if (!badge) return;
+    const n = readBoard().length;
+    badge.hidden = !n;
+    badge.textContent = String(n);
+  };
+  document.addEventListener('board:change', updateCount);
+  window.addEventListener('storage', () => document.dispatchEvent(new Event('board:change')));
   document.addEventListener('astro:page-load', () => {
+    updateCount();
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.querySelector('.nav');
     toggle?.addEventListener('click', () => {

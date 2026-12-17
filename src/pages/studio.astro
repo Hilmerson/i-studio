@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Heart from '../components/Heart.astro';
+import { finishes, layouts, scenes } from '../lib/kitchen';
+import '../styles/studio.css';
+---
+<Base
+  title="Konfigurátor kuchyne a nástenka inšpirácií | i-studio"
+  description="Vyskúšajte si farby dvierok, drevené dekory a mramorové povrchy. Uložte si návrhy kuchyne a fotografie našich realizácií na jednu nástenku."
+  breadcrumbs={[{ name: 'Moje štúdio', path: '/studio' }]}
+>
+  <div class="studio container">
+    <div class="studio-heading">
+      <div>
+        <p class="kicker">Konfigurátor kuchyne</p>
+        <h1>Moja kuchyňa</h1>
+      </div>
+      <a href="#nastenka" class="board-jump"><Heart /> Moja nástenka <span data-total>0</span></a>
+    </div>
+    <noscript>Na konfiguráciu kuchyne a ukladanie inšpirácií zapnite JavaScript v prehliadači.</noscript>
+    <section class="designer" aria-label="Návrh kuchyne">
+      <div class="stage">
+        <div class="scene">
+          <img src={scenes[1]} width="1536" height="1024" fetchpriority="high" alt="" />
+          <canvas width="1536" height="1024" role="img" aria-label="Návrh kuchyne" id="kitchen"></canvas>
+          <button type="button" class="round zoom" aria-label="Zväčšiť návrh">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          </button>
+        </div>
+        <div class="scene-note">
+          <span>Ilustračná vizualizácia · Odtiene sú orientačné.</span>
+          <button type="button" data-download>Stiahnuť obrázok ↓</button>
+        </div>
+      </div>
+      <form class="finishes" aria-label="Materiály a dispozícia" autocomplete="off">
+        <div class="layouts">
+          {layouts.map((label, i) => <label>
+            <input type="radio" name="layout" value={i} checked={i === 1} />
+            <span>{label}</span>
+          </label>)}
+        </div>
+        {finishes.map((row, i) => (
+          <fieldset>
+            <legend>{row.title}</legend>
+            <output data-choice>{row.options[0][0]}</output>
+            <div class="samples">
+              {row.options.map(([name, color], j) => (
+                <label title={name}>
+                  <input type="radio" name={'tone' + i} value={j} aria-label={name} checked={j === 0}/>
+                  <span style={`--tone:${color}`} class:list={['sample', { grain: i === 1, stone: i === 2 }]}></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <button type="button" class="btn btn--primary" data-save-kitchen><Heart /><span>Uložiť na nástenku</span></button>
+        <p class="studio-error" role="status" data-editor-error></p>
+      </form>
+    </section>
+    <section id="nastenka" aria-labelledby="board-title">
+      <div class="studio-heading">
+        <div>
+          <p class="kicker">Inšpirácie</p>
+          <h2 id="board-title">Moja nástenka</h2>
+        </div>
+        <a class="board-jump" href="/realizacie">Vybrať z realizácií →</a>
+      </div>
+      <p data-board-note>Uložte si návrh kuchyne alebo kliknite na srdiečko pri fotografii v galérii. Výber zostane v tomto prehliadači.</p>
+      <p class="studio-error" role="status" data-board-error></p>
+      <div class="collection"></div>
+      <div class="board-actions" hidden>
+        <a class="btn btn--primary" data-inquire href="/kontakt">Priložiť k dopytu →</a>
+        <button type="button" class="btn btn--ghost" data-share>Kopírovať odkaz</button>
+        <a href="/studio#nastenka" data-own hidden>Moja nástenka</a>
+      </div>
+    </section>
+    <dialog aria-label="Zväčšený náhľad">
+      <img alt="" />
+      <button class="round" type="button" aria-label="Zavrieť">×</button>
+    </dialog>
+  </div>
+</Base>
+<script>
+  import '../lib/studio';
+</script>

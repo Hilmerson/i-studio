@@ -29,6 +29,7 @@ import { projekty } from '../lib/projekty';
 
   <nav class="filter" aria-label="Kategórie realizácií">
     <div class="container filter__inner">
+      <a class="filter__link" href="/studio#nastenka">Moja nástenka</a>
       {categories.map((c) => <a class="filter__link" href={`#${c.slug}`}>{c.title}</a>)}
     </div>
   </nav>

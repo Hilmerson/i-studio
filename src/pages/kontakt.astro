@@ -59,6 +59,10 @@ const kroky = ['Projekt', 'Priestor a termín', 'Detaily', 'Kontakt'];
           <p class="form__lead quick-only">Krátky dopyt — napíšte nám pár slov a ozveme sa vám. Fotky a podrobnosti môžete doplniť neskôr.</p>
         </div>
 
+        <div class="board-option" hidden>
+          <label><input type="checkbox" name="inspiracie" /> Priložiť nástenku (<span data-item-count></span>)</label>
+          <a target="_blank" rel="noopener" data-preview-board>Pozrieť výber v novom okne ↗</a>
+        </div>
         <p class="form__status form__status--err" data-status-err hidden>
           Dopyt sa nepodarilo odoslať. Skúste to prosím znova, alebo nám napíšte priamo na
           <a href={`mailto:${site.email}`}>{site.email}</a>.
@@ -441,6 +445,13 @@ const kroky = ['Projekt', 'Priestor a termín', 'Detaily', 'Kontakt'];
 
   /* ---- sprievodca ---- */
   .form { min-width: 0; }
+  .board-option {
+    background: var(--paper);
+    padding: 1rem;
+    margin-bottom: var(--space-3);
+    font-size: .9rem;
+  }
+  .board-option input { width: 1.2rem; height: 1.2rem; vertical-align: middle; accent-color: var(--ink); }
   .form__head { margin-bottom: var(--space-3); }
   .form h2 {
     font-family: var(--font-display);
@@ -815,6 +826,7 @@ const kroky = ['Projekt', 'Priestor a termín', 'Detaily', 'Kontakt'];
 </style>
 
 <script>
+  import { boardLink, parseBoard, readBoard } from '../lib/board';
   document.addEventListener('astro:page-load', () => {
     // anti-spam token — samotná prítomnosť hodnoty dokazuje, že stránka bola načítaná v prehliadači
     const casField = document.getElementById('f-cas') as HTMLInputElement | null;
@@ -897,6 +909,16 @@ const kroky = ['Projekt', 'Priestor a termín', 'Detaily', 'Kontakt'];
     });
     // predvyplnenie z odkazu: /kontakt?projekt=kompletny&oblast=kuchyne (oblast môže byť viackrát)
     const params = new URLSearchParams(location.search);
+    const attached = parseBoard(params.get('vyber') ?? '');
+    const board = attached.length ? attached : readBoard();
+    if (board.length) {
+      form.querySelector('.board-option')!.removeAttribute('hidden');
+      const option = form.querySelector<HTMLInputElement>('[name="inspiracie"]')!;
+      option.value = 'https://www.i-studio.sk' + boardLink(board);
+      option.checked = attached.length > 0;
+      form.querySelector('[data-item-count]')!.textContent = String(board.length);
+      form.querySelector<HTMLAnchorElement>('[data-preview-board]')!.href = boardLink(board) + '#nastenka';
+    }
     const projektKey = params.get('projekt');
     if (projektKey) {
       const radio = form.querySelector<HTMLInputElement>(`input[name="projekt"][data-key="${CSS.escape(projektKey)}"]`);

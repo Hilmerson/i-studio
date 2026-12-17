@@ -192,7 +192,14 @@ if ($meno === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         400
     );
 }
-if ($co === [] && $projekt === '' && $sprava === '') {
+// Iba pevná doména a najviac 24 verejných ID z src/lib/board.ts.
+$nastenka = $_POST['inspiracie'] ?? '';
+$polozka = '(?:k[01][0-5][0-3][0-3]|p[a-f0-9]{12})';
+if (!is_string($nastenka) || !preg_match('~\Ahttps://www\.i-studio\.sk/studio\?vyber='
+    . $polozka . '(?:\.' . $polozka . '){0,23}\z~', $nastenka)) {
+    $nastenka = '';
+}
+if ($co === [] && $projekt === '' && $sprava === '' && $nastenka === '') {
     odmietni(
         'Dopyt je prázdny — nevybrali ste, čo plánujete, ani ste nenapísali správu.',
         '<strong>Vráťte sa tlačidlom Späť</strong>, v prvom kroku vyberte aspoň jednu oblasť alebo napíšte pár slov v treťom kroku.',
@@ -336,6 +343,11 @@ $riadky = [
     'Správa:',
     $sprava !== '' ? $sprava : '—',
 ];
+if ($nastenka !== '') {
+    $riadky[] = '';
+    $riadky[] = 'Nástenka inšpirácií:';
+    $riadky[] = $nastenka;
+}
 if ($prilohy !== []) {
     $riadky[] = '';
     $riadky[] = 'Prílohy (' . count($prilohy) . '):';
